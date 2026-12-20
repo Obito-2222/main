@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { createReadStream } from 'node:fs'
+import { realpath, stat } from 'node:fs/promises'
 import { writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { resolve } from 'node:path'
@@ -52,6 +53,7 @@ import {
 
 export { pathsResolveToSameFile }
 import { runCheckCompat } from './compat.js'
+import { writeFileAtomic } from './path-guard.js'
 
 function getCliVersion(): string {
   const require = createRequire(import.meta.url)
@@ -367,7 +369,7 @@ async function handleManifest(flags: Record<string, string>, debugLog: (event: R
   const serialized = serializeManifest(manifest)
 
   if (outputPath) {
-    await writeFile(outputPath, serialized, 'utf-8')
+    await writeFileAtomic(outputPath, serialized, 'utf-8')
     printText(`Manifest written to ${outputPath}`)
   } else {
     if (outputFormat === 'text') {
@@ -609,7 +611,7 @@ async function handleC2pa(flags: Record<string, string>, debugLog: (event: Recor
   const serialized = serializeC2paExport(exported)
 
   if (outputPath) {
-    await writeFile(outputPath, serialized, 'utf-8')
+    await writeFileAtomic(outputPath, serialized, 'utf-8')
     printText(`C2PA assertions written to ${outputPath}`)
   } else {
     printText(serialized)
